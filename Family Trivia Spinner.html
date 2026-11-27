@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Family Trivia Spinner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #e8eaee;
+        --bg-deep: #d4d8df;
+        --surface: #f7f8fa;
+        --surface-2: #e3e6ec;
+        --ink: #14161c;
+        --muted: #5b606c;
+        --faint: #9aa0ac;
+        --line: #c9cdd6;
+        --card-shadow: 0 24px 50px rgba(15, 18, 28, 0.16), 0 4px 14px rgba(15, 18, 28, 0.10);
+        --chrome-text: #191c22;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a0b0f;
+          --bg-deep: #050608;
+          --surface: #16181f;
+          --surface-2: #21242e;
+          --ink: #f2f3f7;
+          --muted: #a6abb8;
+          --faint: #6d7280;
+          --line: #2c303c;
+          --card-shadow: 0 24px 50px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.4);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background:
+          radial-gradient(120% 60% at 50% -10%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 55%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-attachment: fixed;
+        color: var(--ink);
+        font-family: "Outfit", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background:
+            radial-gradient(90% 46% at 50% -8%, rgba(148, 163, 196, 0.16), rgba(148, 163, 196, 0) 55%),
+            linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+          background-attachment: fixed;
+        }
+      }
+      main {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 26px 18px 44px;
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin: 0 0 10px;
+      }
+      .eyebrow .rule { flex: 1; height: 1px; background: var(--line); }
+      .eyebrow svg { width: 15px; height: 15px; flex: none; }
+      h1 {
+        font-family: "Unbounded", "Outfit", sans-serif;
+        font-size: 1.72rem;
+        font-weight: 700;
+        line-height: 1.16;
+        margin: 0 0 8px;
+        letter-spacing: -0.01em;
+      }
+      h1 .accent {
+        background: linear-gradient(100deg, #8f97a6, #e8ebf1 38%, #79808e 62%, #c9cedb);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      @media (prefers-color-scheme: light) {
+        h1 .accent {
+          background: linear-gradient(100deg, #5d6472, #a7aeba 38%, #454b58 62%, #878e9c);
+          -webkit-background-clip: text;
+          background-clip: text;
+        }
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 0.95rem;
+        margin: 0 0 20px;
+        line-height: 1.5;
+      }
+
+      /* ---------- Wheel ---------- */
+      .wheel-wrap {
+        position: relative;
+        width: min(86vw, 380px);
+        margin: 10px auto 4px;
+      }
+      .pointer {
+        position: absolute;
+        top: -13px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 34px;
+        height: 40px;
+        z-index: 4;
+        background: linear-gradient(160deg, #fdfdff 0%, #c3c9d4 30%, #7d8494 52%, #e6eaf1 74%, #969dab 100%);
+        clip-path: polygon(8% 0, 92% 0, 100% 16%, 50% 100%, 0 16%);
+        filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.45));
+      }
+      .pointer::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 5px;
+        transform: translateX(-50%);
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ff8d97, #e02030 60%, #8f0f1d);
+        box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.35);
+      }
+      .wheel-shadow {
+        border-radius: 50%;
+        box-shadow:
+          0 30px 55px rgba(8, 10, 16, 0.38),
+          0 8px 18px rgba(8, 10, 16, 0.28),
+          0 0 0 1px rgba(120, 128, 145, 0.35);
+        line-height: 0;
+      }
+      #wheel {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 50%;
+      }
+      #wheelRotor {
+        transform-origin: 160px 160px;
+        transition: transform 3.8s cubic-bezier(0.12, 0.72, 0.06, 1);
+        will-change: transform;
+      }
+      .hub-label {
+        font-family: "Unbounded", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+      }
+      .seg-label {
+        font-family: "Outfit", sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .btn {
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 1rem;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        padding: 13px 20px;
+        min-height: 52px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        transition: transform 0.08s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn svg { width: 18px; height: 18px; flex: none; }
+      .btn:active { transform: scale(0.97); }
+      .btn:disabled { opacity: 0.55; cursor: default; }
+      .btn-primary {
+        width: 100%;
+        font-size: 1.05rem;
+        letter-spacing: 0.04em;
+        color: var(--chrome-text);
+        background: linear-gradient(180deg, #ffffff 0%, #dfe3ea 34%, #aeb5c2 52%, #e9edf3 72%, #c6ccd7 100%);
+        border-color: #878e9c;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.95),
+          inset 0 -1px 0 rgba(70, 76, 90, 0.35),
+          0 10px 22px rgba(10, 12, 18, 0.28);
+      }
+      .btn-primary:hover { box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.95),
+          inset 0 -1px 0 rgba(70, 76, 90, 0.35),
+          0 14px 28px rgba(10, 12, 18, 0.34); }
+      .btn-ghost {
+        background: var(--surface);
+        color: var(--ink);
+        border-color: var(--line);
+        box-shadow: 0 2px 8px rgba(10, 12, 18, 0.06);
+      }
+      .btn-ghost:hover { background: var(--surface-2); }
+      .spin-row { margin: 22px 0 6px; }
+
+      /* ---------- Category legend ---------- */
+      .legend {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .legend button {
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 11px 13px;
+        min-height: 58px;
+        cursor: pointer;
+        text-align: left;
+        color: var(--ink);
+        box-shadow: 0 3px 10px rgba(10, 12, 18, 0.07);
+        transition: transform 0.1s ease, border-color 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .legend button:hover { transform: translateY(-1px); border-color: var(--faint); }
+      .legend button:active { transform: scale(0.98); }
+      .tile-icon {
+        width: 36px; height: 36px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        color: #fff;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.22), 0 3px 7px rgba(10, 12, 18, 0.18);
+      }
+      .tile-icon svg { width: 20px; height: 20px; }
+      .tile-icon.dark-text { color: #3a2c00; }
+      .legend .lname { font-weight: 700; font-size: 0.9rem; line-height: 1.15; }
+      .legend .lcount { color: var(--faint); font-size: 0.74rem; font-weight: 700; margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .legend-note { color: var(--faint); font-size: 0.8rem; text-align: center; margin: 12px 0 0; }
+      .reset-row { text-align: center; margin-top: 14px; }
+      .reset-btn {
+        background: none; border: none; color: var(--muted);
+        font-family: inherit; font-size: 0.82rem; font-weight: 600;
+        text-decoration: underline; text-underline-offset: 3px;
+        cursor: pointer; padding: 10px 14px; min-height: 40px;
+      }
+
+      /* ---------- Question view ---------- */
+      #questionView { display: none; }
+      .qcard {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+      }
+      .qcard::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+        z-index: 2;
+      }
+      .qcard-strip { height: 8px; }
+      .qcard-body { padding: 24px 24px 20px; }
+      .cat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.78rem;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        padding: 7px 14px 7px 11px;
+        border-radius: 999px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 4px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(10, 12, 18, 0.18);
+      }
+      .cat-pill svg { width: 16px; height: 16px; }
+      .cat-pill.dark-text { color: #3a2c00; }
+      .qmeta { color: var(--faint); font-size: 0.78rem; font-weight: 600; margin: 14px 0 0; font-variant-numeric: tabular-nums; }
+      .question-text {
+        font-family: "Unbounded", "Outfit", sans-serif;
+        font-size: 1.34rem;
+        line-height: 1.42;
+        font-weight: 600;
+        margin: 12px 0 4px;
+        letter-spacing: -0.005em;
+      }
+      .steal-banner {
+        display: none;
+        margin-top: 18px;
+        background: linear-gradient(120deg, #ff3d7f, #ff7a18);
+        color: #fff;
+        border-radius: 12px;
+        padding: 12px 14px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        font-size: 0.88rem;
+        text-align: center;
+        text-transform: uppercase;
+        box-shadow: 0 8px 18px rgba(224, 32, 90, 0.3);
+      }
+      .steal-banner.on { display: block; }
+      .answer-block {
+        border-top: 1px solid var(--line);
+        margin-top: 22px;
+        padding-top: 10px;
+        font-size: 0.72rem;
+        line-height: 1.5;
+        color: var(--faint);
+      }
+      .answer-block .a-label {
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-size: 0.62rem;
+      }
+      .answer-block .a-text { font-weight: 600; }
+      .q-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .q-actions .btn-primary { grid-column: 1 / -1; }
+      .btn-steal.active {
+        background: linear-gradient(120deg, #ff3d7f, #ff7a18);
+        border-color: transparent;
+        color: #fff;
+      }
+      .toast {
+        min-height: 1.3em;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 12px 0 0;
+      }
+      @media (max-width: 380px) {
+        h1 { font-size: 1.45rem; }
+        .question-text { font-size: 1.16rem; }
+        .legend { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- ============ WHEEL VIEW ============ -->
+      <section id="wheelView">
+        <p class="eyebrow">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0V3z"/><path d="M7 5H3.8a.5.5 0 0 0-.5.6C3.6 8 5 9.3 7 9.6M17 5h3.2a.5.5 0 0 1 .5.6C20.4 8 19 9.3 17 9.6"/><path d="M12 14v3"/><path d="M8.6 21h6.8l-.6-4H9.2l-.6 4z"/></svg>
+          <span>Family Trivia Night</span><span class="rule"></span><span>180 Qs</span>
+        </p>
+        <h1>Spin for a <span class="accent">category</span></h1>
+        <p class="sub">One spin, one question. The board and pieces stay on the table — the wheel just picks who sweats.</p>
+
+        <div class="wheel-wrap">
+          <div class="pointer" aria-hidden="true"></div>
+          <div class="wheel-shadow">
+            <svg id="wheel" viewBox="0 0 320 320" role="img" aria-label="Trivia category wheel with six segments: Sports, Geography, History, Entertainment, Science, and Arts and Literature"></svg>
+          </div>
+        </div>
+
+        <div class="spin-row">
+          <button class="btn btn-primary" id="spinBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            <span id="spinLabel">Spin the wheel</span>
+          </button>
+        </div>
+        <p class="toast" id="wheelToast" aria-live="polite"></p>
+
+        <div class="legend" id="legend"></div>
+        <p class="legend-note">In a hurry? Tap a category to draw from it directly.</p>
+        <div class="reset-row">
+          <button class="reset-btn" id="resetBtn" type="button">Reset all decks (reshuffle 180 questions)</button>
+        </div>
+      </section>
+
+      <!-- ============ QUESTION VIEW ============ -->
+      <section id="questionView">
+        <div class="qcard">
+          <div class="qcard-strip" id="qStrip"></div>
+          <div class="qcard-body">
+            <span class="cat-pill" id="qPill">Category</span>
+            <p class="qmeta" id="qMeta"></p>
+            <p class="question-text" id="qText"></p>
+            <div class="steal-banner" id="stealBanner">Steal — next player, your guess</div>
+            <div class="answer-block">
+              <span class="a-label">Answer · asker only&nbsp;—&nbsp;</span><span class="a-text" id="aText"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-actions">
+          <button class="btn btn-ghost" id="skipBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l10 8-10 8V4z"/><path d="M19 5v14"/></svg>
+            <span>Skip question</span>
+          </button>
+          <button class="btn btn-ghost btn-steal" id="stealBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+            <span id="stealLabel">Offer a steal</span>
+          </button>
+          <button class="btn btn-primary" id="againBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            <span>Done — spin again</span>
+          </button>
+        </div>
+        <p class="toast" id="qToast" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+      var CATEGORIES = [
+        { id: "sports",        name: "Sports",           short: "Sports",        color: "#ff7a18", color2: "#d14e00", darkText: false },
+        { id: "geography",     name: "Geography",        short: "Geography",     color: "#2f7bff", color2: "#0f4fd0", darkText: false },
+        { id: "history",       name: "History",          short: "History",       color: "#ffb400", color2: "#d98a00", darkText: true  },
+        { id: "entertainment", name: "Entertainment",    short: "Entertainment", color: "#ff3d7f", color2: "#cf0f52", darkText: false },
+        { id: "science",       name: "Science",          short: "Science",       color: "#2fd673", color2: "#0d9e4c", darkText: false },
+        { id: "arts",          name: "Arts & Literature", short: "Arts & Lit",   color: "#b06a35", color2: "#7e4517", darkText: false }
+      ];
+
+      /* Stroke icons (24x24) drawn per category — used on the wheel, tiles, and pill */
+      var ICONS = {
+        sports: '<path d="M7 3h10v6a5 5 0 0 1-10 0V3z"/><path d="M7 5H3.8a.5.5 0 0 0-.5.6C3.6 8 5 9.3 7 9.6M17 5h3.2a.5.5 0 0 1 .5.6C20.4 8 19 9.3 17 9.6"/><path d="M12 14v3"/><path d="M8.6 21h6.8l-.6-4H9.2l-.6 4z"/>',
+        geography: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/>',
+        history: '<path d="M3 21h18"/><path d="M5 21v-3h14v3"/><path d="M6.5 18v-6.5M10.2 18v-6.5M13.8 18v-6.5M17.5 18v-6.5"/><path d="M12 3 3.5 10h17L12 3z"/>',
+        entertainment: '<rect x="3" y="10.5" width="18" height="9.5" rx="2"/><path d="M3.6 10.7 4.9 4.9a2 2 0 0 1 2.3-1.6l11.6 2a2 2 0 0 1 1.6 2.3l-.9 3.1"/><path d="M8.2 5.4l2.8 4.4M13.6 6.3l2.8 4.4"/>',
+        science: '<path d="M9.5 3h5"/><path d="M10.5 3v5.2L5 17.8A2.2 2.2 0 0 0 6.9 21h10.2a2.2 2.2 0 0 0 1.9-3.2L13.5 8.2V3"/><path d="M7.8 15h8.4"/>',
+        arts: '<path d="M12 6.2C10.2 4.7 7.6 4 4 4v14.2c3.6 0 6.2.7 8 2.2 1.8-1.5 4.4-2.2 8-2.2V4c-3.6 0-6.2.7-8 2.2z"/><path d="M12 6.2v14"/>'
+      };
+      function iconSVG(id, size) {
+        return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[id] + '</svg>';
+      }
+
+      var QUESTIONS = {
+        sports: [
+          ["Which country won the 2022 FIFA World Cup in Qatar, beating France on penalties in the final?", "Argentina"],
+          ["In February 2023, who broke Kareem Abdul-Jabbar's long-standing NBA all-time scoring record?", "LeBron James"],
+          ["Which team won Super Bowl LVIII in February 2024, beating the 49ers in overtime?", "The Kansas City Chiefs"],
+          ["Shohei Ohtani signed a record $700 million contract in December 2023 with which MLB team?", "The Los Angeles Dodgers"],
+          ["Which golfer won the 2019 Masters, his fifth green jacket, after years of back surgeries threatened his career?", "Tiger Woods"],
+          ["How many gold medals did Simone Biles win at the Paris 2024 Olympics?", "Three (team, all-around, and vault)"],
+          ["Which tennis player set the men's record of 24 Grand Slam singles titles, passing Rafael Nadal in 2023?", "Novak Djokovic"],
+          ["Which WNBA team drafted Caitlin Clark with the No. 1 overall pick in 2024?", "The Indiana Fever"],
+          ["Which Formula 1 driver won a record 19 races in the 2023 season?", "Max Verstappen"],
+          ["Which country won the 2023 Cricket World Cup, beating host nation India in the final?", "Australia"],
+          ["Which country won the 2023 FIFA Women's World Cup, beating England in the final?", "Spain"],
+          ["In May 2024, who beat Tyson Fury to become the first undisputed heavyweight boxing champion in 25 years?", "Oleksandr Usyk"],
+          ["Led by Giannis Antetokounmpo, which team won the 2021 NBA title \u2014 its first championship in 50 years?", "The Milwaukee Bucks"],
+          ["Who won the men's 100 metres at Paris 2024 by just five-thousandths of a second?", "Noah Lyles"],
+          ["Which English club won its first Premier League title in 2019\u201320, ending a 30-year wait for a league championship?", "Liverpool"],
+          ["Which team won Super Bowl LVI in 2022, lifting the trophy in its own home stadium?", "The Los Angeles Rams"],
+          ["Which 20-year-old beat Novak Djokovic in the 2023 Wimbledon men's final, ending his decade-long unbeaten run on Centre Court?", "Carlos Alcaraz"],
+          ["Tom Brady won his seventh and final Super Bowl in 2021 with which team?", "The Tampa Bay Buccaneers"],
+          ["Which country won Euro 2024, beating England in the final in Berlin?", "Spain"],
+          ["Which Kenyan runner became the first person to run a marathon in under two hours, in Vienna in 2019?", "Eliud Kipchoge"],
+          ["Which NHL expansion team, founded only in 2017, won its first Stanley Cup in 2023?", "The Vegas Golden Knights"],
+          ["In 2024, Shohei Ohtani became the first player in MLB history to achieve what feat in a single season?", "50 home runs and 50 stolen bases (the \u201C50\u201350 club\u201D)"],
+          ["Which team won the 2024 NBA championship \u2014 a record 18th title, passing the Lakers?", "The Boston Celtics"],
+          ["In 2016, which NBA team came back from 3\u20131 down in the Finals to end its city's 52-year championship drought?", "The Cleveland Cavaliers"],
+          ["After 12 years with Mercedes, Lewis Hamilton joined which Formula 1 team for the 2025 season?", "Ferrari"],
+          ["Who won the Ballon d'Or in 2023 for a record-extending eighth time?", "Lionel Messi"],
+          ["Neeraj Chopra won India's first-ever Olympic track-and-field gold medal in which event, at Tokyo 2020?", "The javelin throw"],
+          ["At Paris 2024, Katie Ledecky became the most decorated American female Olympian ever, with how many total Olympic medals?", "14"],
+          ["Which American golfer won the men's individual gold medal at the Paris 2024 Olympics?", "Scottie Scheffler"],
+          ["Which team won Super Bowl LIX in February 2025, denying the Chiefs a historic three-peat?", "The Philadelphia Eagles"]
+        ],
+        geography: [
+          ["Which river is generally considered the longest in the world?", "The Nile"],
+          ["What is the capital city of Australia?", "Canberra"],
+          ["Mount Kilimanjaro rises in which African country?", "Tanzania"],
+          ["The Strait of Gibraltar separates Spain from which African country?", "Morocco"],
+          ["The Danube River empties into which sea?", "The Black Sea"],
+          ["Which African country was formerly known as Abyssinia?", "Ethiopia"],
+          ["Lake Baikal, the deepest lake on Earth, lies in which country?", "Russia"],
+          ["Which country has more natural lakes than any other?", "Canada"],
+          ["The Strait of Malacca separates Malaysia from which large Indonesian island?", "Sumatra"],
+          ["Which country's national flag is the only one that is neither rectangular nor square?", "Nepal"],
+          ["What is the longest mountain range on land?", "The Andes"],
+          ["The Ganges River flows into which bay?", "The Bay of Bengal"],
+          ["Which US state has the longest coastline?", "Alaska"],
+          ["What is the capital of New Zealand?", "Wellington"],
+          ["The Sudanese capital Khartoum sits at the meeting point of which two rivers?", "The Blue Nile and the White Nile"],
+          ["Mount Everest stands on Nepal's border with which other country?", "China"],
+          ["What is the largest island in the Mediterranean Sea?", "Sicily"],
+          ["The Panama Canal connects which two oceans?", "The Atlantic and the Pacific"],
+          ["Which country shares the longest land border with India?", "Bangladesh"],
+          ["Excluding Antarctica, which is the driest continent on Earth?", "Australia"],
+          ["What is the longest river in South America?", "The Amazon"],
+          ["The Great Barrier Reef lies off the coast of which Australian state?", "Queensland"],
+          ["Which two countries share the longest international land border in the world?", "Canada and the United States"],
+          ["Istanbul straddles which two continents?", "Europe and Asia"],
+          ["The ancient rock-carved city of Petra is in which modern-day country?", "Jordan"],
+          ["Which is the largest hot desert in the world?", "The Sahara"],
+          ["The Grand Canyon was carved out by which river?", "The Colorado River"],
+          ["Which capital city, the seat of Bolivia's government, is the highest in the world?", "La Paz"],
+          ["Yellowstone, established in 1872, was the world's first what?", "National park"],
+          ["Which African country has the largest population?", "Nigeria"]
+        ],
+        history: [
+          ["The First World War began in which year?", "1914"],
+          ["Who is the only US president ever to resign from office?", "Richard Nixon"],
+          ["In which year did the Berlin Wall come down?", "1989"],
+          ["The Great Pyramid of Giza was built as a tomb for which pharaoh?", "Khufu (also known as Cheops)"],
+          ["India became independent from British rule in which year?", "1947"],
+          ["Who became India's first Prime Minister?", "Jawaharlal Nehru"],
+          ["On its maiden voyage in 1912, the Titanic was sailing toward which city?", "New York"],
+          ["Which US president issued the Emancipation Proclamation?", "Abraham Lincoln"],
+          ["Which Apollo mission first landed humans on the Moon?", "Apollo 11"],
+          ["Which country was the first to give women the vote, in 1893?", "New Zealand"],
+          ["The Magna Carta was sealed in which year?", "1215"],
+          ["Who was the last Tsar of Russia?", "Nicholas II"],
+          ["The American Civil War ended in which year?", "1865"],
+          ["Alexander the Great ruled which ancient kingdom?", "Macedon (Macedonia)"],
+          ["The movable-type printing press in Europe was developed by which German goldsmith?", "Johannes Gutenberg"],
+          ["The French Revolution began in which year?", "1789"],
+          ["Whose assassination in Sarajevo in 1914 set off the First World War?", "Archduke Franz Ferdinand"],
+          ["The Great Fire of London swept through the city in which year?", "1666"],
+          ["Who was the first emperor of Rome?", "Augustus"],
+          ["The stone Great Wall of China seen today was largely built under which dynasty?", "The Ming dynasty"],
+          ["The D-Day landings of 1944 took place in which region of France?", "Normandy"],
+          ["Gandhi's 1930 Salt March protested a British tax on what everyday commodity?", "Salt"],
+          ["Which two US states were admitted to the Union in 1959?", "Alaska and Hawaii"],
+          ["The Cuban Missile Crisis brought the US and the USSR to the brink in which year?", "1962"],
+          ["The Roman city of Pompeii was buried by the eruption of which volcano?", "Mount Vesuvius"],
+          ["Which treaty formally ended the First World War?", "The Treaty of Versailles"],
+          ["The Wright brothers made their first powered flight near Kitty Hawk in which US state?", "North Carolina"],
+          ["The ancient Olympic Games were held in honor of which Greek god?", "Zeus"],
+          ["Who took over as US president after John F. Kennedy was assassinated?", "Lyndon B. Johnson"],
+          ["Cleopatra was the last active ruler of which ancient kingdom?", "Egypt (the Ptolemaic Kingdom)"]
+        ],
+        entertainment: [
+          ["Which Christopher Nolan film about the creator of the atomic bomb won the Oscar for Best Picture in 2024?", "Oppenheimer"],
+          ["Greta Gerwig directed which 2023 blockbuster starring Margot Robbie as a famous doll come to life?", "Barbie"],
+          ["Which 2019 Marvel film temporarily overtook Avatar as the highest-grossing film of all time?", "Avengers: Endgame"],
+          ["Who won the Best Actor Oscar in 2023 for his comeback role as a reclusive teacher in The Whale?", "Brendan Fraser"],
+          ["Which HBO drama about the warring Roy family and their media empire ended in 2023?", "Succession"],
+          ["Which South Korean Netflix series, in which contestants play deadly versions of children's games for a cash prize, became a global hit in 2021?", "Squid Game"],
+          ["Whose Eras Tour, which ended in December 2024, became the first concert tour ever to gross over $1 billion?", "Taylor Swift"],
+          ["Beyonc\u00E9 finally won the Grammy for Album of the Year in 2025, for which country album?", "Cowboy Carter"],
+          ["Who played Ken opposite Margot Robbie in Barbie (2023)?", "Ryan Gosling"],
+          ["Which 2022 sequel became the first Tom Cruise film ever to gross over $1 billion?", "Top Gun: Maverick"],
+          ["Denis Villeneuve's two-part sci-fi epic Dune (2021 and 2024) is adapted from a 1965 novel by which author?", "Frank Herbert"],
+          ["Who played Bruce Wayne in The Batman (2022)?", "Robert Pattinson"],
+          ["Which 2024 Pixar sequel, about Riley's new teenage emotions, became the highest-grossing animated film of all time on its release?", "Inside Out 2"],
+          ["Which British singer released the album \u201C30\u201D in 2021, led by the single \u201CEasy on Me\u201D?", "Adele"],
+          ["The acclaimed 2024 FX series Sh\u014Dgun is set in the feudal era of which country?", "Japan"],
+          ["Who won her second Best Actress Oscar in 2024, for Poor Things?", "Emma Stone"],
+          ["Jeremy Allen White plays chef Carmy Berzatto in which Chicago-set series that made \u201CYes, chef\u201D a catchphrase?", "The Bear"],
+          ["Anya Taylor-Joy played chess prodigy Beth Harmon in which hit 2020 Netflix miniseries?", "The Queen's Gambit"],
+          ["Who directed Parasite, the first non-English-language film to win the Best Picture Oscar?", "Bong Joon-ho"],
+          ["Which 2019 film starring Joaquin Phoenix became the first R-rated movie to gross over $1 billion?", "Joker"],
+          ["Billie Eilish won Song of the Year at the 2024 Grammys for \u201CWhat Was I Made For?\u201D \u2014 written for which film's soundtrack?", "Barbie"],
+          ["Who played Elvis Presley in Baz Luhrmann's 2022 biopic Elvis?", "Austin Butler"],
+          ["HBO's The Last of Us, starring Pedro Pascal and Bella Ramsey, is adapted from what kind of work?", "A video game (the PlayStation game of the same name)"],
+          ["Which 2022 Best Picture winner \u2014 about a deaf family and their hearing daughter \u2014 was the first streaming film to win the award?", "CODA"],
+          ["Which South Korean group scored their first Billboard Hot 100 No. 1 in 2020 with the English-language single \u201CDynamite\u201D?", "BTS"],
+          ["Spider-Man: No Way Home (2021) brought back which two actors who had previously played Spider-Man?", "Tobey Maguire and Andrew Garfield"],
+          ["Which independent film about a Brooklyn sex worker and a Russian oligarch's son won Best Picture at the 2025 Oscars?", "Anora"],
+          ["Timoth\u00E9e Chalamet played a young Willy Wonka in which 2023 film?", "Wonka"],
+          ["Which HBO fantasy series, based on the books of George R.R. Martin, ended in 2019 after eight seasons?", "Game of Thrones"],
+          ["Who won the Best Actor Oscar in 2024 for playing J. Robert Oppenheimer?", "Cillian Murphy"]
+        ],
+        science: [
+          ["What is the chemical symbol for gold?", "Au"],
+          ["About how fast does light travel in a vacuum?", "About 300,000 kilometres per second"],
+          ["In which year did Einstein publish his paper on special relativity?", "1905"],
+          ["The double-helix structure of DNA was described by James Watson and which other scientist?", "Francis Crick"],
+          ["How many bones are there in the adult human skeleton?", "206"],
+          ["What is the most abundant gas in Earth's atmosphere?", "Nitrogen"],
+          ["Besides mercury, which element is a liquid at room temperature?", "Bromine"],
+          ["The laws of planetary motion were formulated by which astronomer?", "Johannes Kepler"],
+          ["Which organ of the body produces the hormone insulin?", "The pancreas"],
+          ["Jupiter's Great Red Spot is what kind of weather feature?", "A giant storm"],
+          ["How many chromosomes are in a typical human body cell?", "46"],
+          ["\u201COn the Origin of Species,\u201D setting out evolution by natural selection, was written by whom?", "Charles Darwin"],
+          ["The asteroid belt lies between the orbits of which two planets?", "Mars and Jupiter"],
+          ["Which vitamin does the human body produce when skin is exposed to sunlight?", "Vitamin D"],
+          ["What is the chemical formula of sulfuric acid?", "H\u2082SO\u2084"],
+          ["How long does sunlight take to reach the Earth, roughly?", "About eight minutes"],
+          ["Penicillin was discovered in 1928 by which scientist?", "Alexander Fleming"],
+          ["Which planet in our solar system rotates on its side, tilted nearly 98 degrees?", "Uranus"],
+          ["What is the largest organ of the human body?", "The skin"],
+          ["Marie Curie won Nobel Prizes in which two different sciences?", "Physics and Chemistry"],
+          ["What is the pH of pure water?", "7"],
+          ["Which instrument is used to measure and record earthquakes?", "A seismograph"],
+          ["Sound travels fastest through which of these: air, water, or steel?", "Steel"],
+          ["Which part of the atom carries a negative electric charge?", "The electron"],
+          ["What is the hardest naturally occurring substance on Earth?", "Diamond"],
+          ["What gas do green plants take in from the air for photosynthesis?", "Carbon dioxide"],
+          ["What is the largest part of the human brain?", "The cerebrum"],
+          ["At sea level, at what temperature in Fahrenheit does water boil?", "212\u00B0F"],
+          ["Which cells in the blood are chiefly responsible for fighting infection?", "White blood cells"],
+          ["What name is given to the central core of an atom?", "The nucleus"]
+        ],
+        arts: [
+          ["In which Shakespeare play is Iago the villain?", "Othello"],
+          ["In which city's museum can you see the Mona Lisa?", "Paris (the Louvre)"],
+          ["Who wrote Pride and Prejudice?", "Jane Austen"],
+          ["The dystopian novel Nineteen Eighty-Four was written by whom?", "George Orwell"],
+          ["Who painted The Starry Night?", "Vincent van Gogh"],
+          ["Under its original UK title, the first Harry Potter book is \u201CHarry Potter and the\u2026\u201D what?", "Philosopher's Stone"],
+          ["Who wrote The Great Gatsby?", "F. Scott Fitzgerald"],
+          ["Van Gogh painted The Starry Night while staying in what kind of institution?", "A psychiatric asylum (at Saint-R\u00E9my-de-Provence)"],
+          ["The Odyssey, the tale of a hero's long voyage home from Troy, is attributed to which poet?", "Homer"],
+          ["Girl with a Pearl Earring was painted by which Dutch master?", "Johannes Vermeer"],
+          ["Who wrote To Kill a Mockingbird?", "Harper Lee"],
+          ["A Streetcar Named Desire was written by which American playwright?", "Tennessee Williams"],
+          ["Michelangelo painted the ceiling of which chapel in the Vatican?", "The Sistine Chapel"],
+          ["Who wrote The Scarlet Letter?", "Nathaniel Hawthorne"],
+          ["Sherlock Holmes was created by which author?", "Sir Arthur Conan Doyle"],
+          ["\u201CThe Raven\u201D is a famous poem by which American writer?", "Edgar Allan Poe"],
+          ["Who wrote the epic novel War and Peace?", "Leo Tolstoy"],
+          ["Michelangelo's statue of David stands in which Italian city?", "Florence"],
+          ["Waiting for Godot was written by which Irish playwright?", "Samuel Beckett"],
+          ["Which Bront\u00EB sister wrote Jane Eyre?", "Charlotte Bront\u00EB"],
+          ["One Hundred Years of Solitude was written by which Colombian Nobel laureate?", "Gabriel Garc\u00EDa M\u00E1rquez"],
+          ["Who painted Guernica, depicting the bombing of a Basque town?", "Pablo Picasso"],
+          ["The fictional detective Hercule Poirot was created by which author?", "Agatha Christie"],
+          ["The Divine Comedy was written by which Italian poet?", "Dante Alighieri"],
+          ["The Thinker, the famous bronze of a seated man, was sculpted by whom?", "Auguste Rodin"],
+          ["Which novel opens with the line \u201CCall me Ishmael\u201D?", "Moby-Dick"],
+          ["The Night Watch, the vast group portrait of a civic guard company, was painted by whom?", "Rembrandt van Rijn"],
+          ["Salvador Dal\u00ED is most closely associated with which art movement?", "Surrealism"],
+          ["Don Quixote was written by which Spanish author?", "Miguel de Cervantes"],
+          ["The Taj Mahal was commissioned by which Mughal emperor?", "Shah Jahan"]
+        ]
+      };
+
+      /* ---------------- Deck state (in-memory only, per session) ---------------- */
+      var decks = {};   // id -> shuffled array of question indices still unused
+      var usedCount = {}; // id -> number already drawn
+      var currentCat = null;
+      var spinning = false;
+      var rotation = 0;
+
+      function shuffle(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+        }
+        return arr;
+      }
+      function freshDeck(id) {
+        var n = QUESTIONS[id].length, a = [];
+        for (var i = 0; i < n; i++) a.push(i);
+        return shuffle(a);
+      }
+      function resetAll() {
+        CATEGORIES.forEach(function (c) { decks[c.id] = freshDeck(c.id); usedCount[c.id] = 0; });
+        renderLegend();
+      }
+      function drawFrom(id) {
+        var reshuffled = false;
+        if (decks[id].length === 0) { decks[id] = freshDeck(id); usedCount[id] = 0; reshuffled = true; }
+        var idx = decks[id].pop();
+        usedCount[id]++;
+        return { pair: QUESTIONS[id][idx], reshuffled: reshuffled };
+      }
+
+      /* ---------------- Wheel construction ---------------- */
+      var CX = 160, CY = 160, R = 138;
+      function polar(angleDeg, r) {
+        var a = (angleDeg - 90) * Math.PI / 180;
+        return [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+      }
+      function svgEl(tag, attrs) {
+        var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (var k in attrs) el.setAttribute(k, attrs[k]);
+        return el;
+      }
+      function buildWheel() {
+        var svg = document.getElementById("wheel");
+        var NS = "http://www.w3.org/2000/svg";
+
+        /* ----- gradients: chrome metal + one glossy ramp per category ----- */
+        var defs = document.createElementNS(NS, "defs");
+        var defsHTML =
+          '<linearGradient id="chromeRim" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#fcfdff"/><stop offset=".22" stop-color="#c9cfda"/>' +
+            '<stop offset=".42" stop-color="#767e8f"/><stop offset=".55" stop-color="#eef1f6"/>' +
+            '<stop offset=".72" stop-color="#98a0b0"/><stop offset=".88" stop-color="#dfe4ec"/>' +
+            '<stop offset="1" stop-color="#828a99"/></linearGradient>' +
+          '<radialGradient id="chromeHub" cx=".38" cy=".3" r=".95">' +
+            '<stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#dde2ea"/>' +
+            '<stop offset=".62" stop-color="#9aa2b1"/><stop offset=".82" stop-color="#e6eaf1"/>' +
+            '<stop offset="1" stop-color="#79808e"/></radialGradient>' +
+          '<radialGradient id="chromeBolt" cx=".35" cy=".3" r=".9">' +
+            '<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c3c9d4"/>' +
+            '<stop offset="1" stop-color="#6e7585"/></radialGradient>' +
+          '<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">' +
+            '<stop offset="0" stop-color="#ffffff" stop-opacity=".34"/>' +
+            '<stop offset=".45" stop-color="#ffffff" stop-opacity=".05"/>' +
+            '<stop offset=".6" stop-color="#ffffff" stop-opacity="0"/>' +
+            '<stop offset="1" stop-color="#000000" stop-opacity=".14"/></linearGradient>';
+        CATEGORIES.forEach(function (cat) {
+          defsHTML += '<linearGradient id="grad-' + cat.id + '" x1="0" y1="0" x2=".35" y2="1">' +
+            '<stop offset="0" stop-color="' + cat.color + '"/>' +
+            '<stop offset="1" stop-color="' + cat.color2 + '"/></linearGradient>';
+        });
+        defs.innerHTML = defsHTML;
+        svg.appendChild(defs);
+
+        /* ----- polished chrome chassis (static) ----- */
+        svg.appendChild(svgEl("circle", { cx: CX, cy: CY, r: 159, fill: "url(#chromeRim)" }));
+        svg.appendChild(svgEl("circle", { cx: CX, cy: CY, r: 159, fill: "none", stroke: "rgba(40,45,58,0.55)", "stroke-width": 1.2 }));
+        svg.appendChild(svgEl("circle", { cx: CX, cy: CY, r: 146.5, fill: "#101218" }));
+        svg.appendChild(svgEl("circle", { cx: CX, cy: CY, r: 146.5, fill: "none", stroke: "rgba(255,255,255,0.5)", "stroke-width": 1 }));
+
+        /* ----- rotor: glossy gradient segments, icon + label ----- */
+        var rotor = document.createElementNS(NS, "g");
+        rotor.setAttribute("id", "wheelRotor");
+        CATEGORIES.forEach(function (cat, i) {
+          var a0 = i * 60, a1 = a0 + 60;
+          var p0 = polar(a0, R), p1 = polar(a1, R);
+          var d = "M " + CX + " " + CY + " L " + p0[0].toFixed(2) + " " + p0[1].toFixed(2) +
+            " A " + R + " " + R + " 0 0 1 " + p1[0].toFixed(2) + " " + p1[1].toFixed(2) + " Z";
+          var path = svgEl("path", { d: d, fill: "url(#grad-" + cat.id + ")", stroke: "rgba(10,10,16,0.4)", "stroke-width": 1.4 });
+          rotor.appendChild(path);
+          rotor.appendChild(svgEl("path", { d: d, fill: "url(#gloss)", "pointer-events": "none" }));
+
+          var mid = a0 + 30;
+          var rot = mid + 90;
+          if (rot > 135 && rot < 315) rot -= 180; // keep artwork from sitting upside down
+          var ink = cat.darkText ? "#3a2c00" : "#ffffff";
+
+          var ip = polar(mid, 113);
+          var icon = document.createElementNS(NS, "g");
+          icon.setAttribute("transform", "translate(" + (ip[0] - 12).toFixed(2) + " " + (ip[1] - 12).toFixed(2) + ") rotate(" + rot + " 12 12)");
+          icon.setAttribute("color", ink);
+          icon.setAttribute("opacity", "0.96");
+          icon.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[cat.id] + '</svg>';
+          rotor.appendChild(icon);
+
+          var lp = polar(mid, 80);
+          var text = document.createElementNS(NS, "text");
+          text.setAttribute("x", lp[0].toFixed(2));
+          text.setAttribute("y", lp[1].toFixed(2));
+          text.setAttribute("text-anchor", "middle");
+          text.setAttribute("dominant-baseline", "middle");
+          text.setAttribute("class", "seg-label");
+          text.setAttribute("font-size", cat.short.length > 10 ? "12" : "13.5");
+          text.setAttribute("fill", ink);
+          text.setAttribute("transform", "rotate(" + rot + " " + lp[0].toFixed(2) + " " + lp[1].toFixed(2) + ")");
+          text.textContent = cat.short;
+          rotor.appendChild(text);
+        });
+        svg.appendChild(rotor);
+
+        /* ----- sheen + inner shadow over the segments (static) ----- */
+        svg.appendChild(svgEl("circle", { cx: CX, cy: CY, r: R, fill: "none", stroke: "rgba(0,0,0,0.35)", "stroke-width": 2 }));
+        var sheen = svgEl("ellipse", { cx: 118, cy: 62, rx: 118, ry: 62, fill: "#ffffff", opacity: 0.10, "pointer-events": "none" });
+        sheen.setAttribute("transform", "rotate(-18 118 62)");
+        svg.appendChild(sheen);
+
+        /* ----- rim bolts (static, sit on the chrome ring) ----- */
+        for (var b = 0; b < 12; b++) {
+          var bp = polar(b * 30 + 15, 152.5);
+          svg.appendChild(svgEl("circle", { cx: bp[0].toFixed(2), cy: bp[1].toFixed(2), r: 3.1, fill: "url(#chromeBolt)", stroke: "rgba(35,40,52,0.6)", "stroke-width": 0.7 }));
+        }
+
+        /* ----- chrome hub ----- */
+        svg.appendChild(svgEl("circle", { cx: CX, cy: CY, r: 41, fill: "none", stroke: "rgba(0,0,0,0.3)", "stroke-width": 5, opacity: 0.35 }));
+        svg.appendChild(svgEl("circle", { cx: CX, cy: CY, r: 38, fill: "url(#chromeHub)", stroke: "rgba(52,58,72,0.65)", "stroke-width": 1.2 }));
+        svg.appendChild(svgEl("circle", { cx: CX, cy: CY, r: 29.5, fill: "none", stroke: "rgba(255,255,255,0.55)", "stroke-width": 1 }));
+        var hubText = document.createElementNS(NS, "text");
+        hubText.setAttribute("x", CX); hubText.setAttribute("y", CY + 1);
+        hubText.setAttribute("text-anchor", "middle");
+        hubText.setAttribute("dominant-baseline", "middle");
+        hubText.setAttribute("class", "hub-label");
+        hubText.setAttribute("font-size", "10.5");
+        hubText.setAttribute("fill", "#23262e");
+        hubText.textContent = "SPIN";
+        svg.appendChild(hubText);
+      }
+
+      /* ---------------- Legend ---------------- */
+      function renderLegend() {
+        var el = document.getElementById("legend");
+        el.innerHTML = "";
+        CATEGORIES.forEach(function (cat) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.setAttribute("aria-label", "Draw a " + cat.name + " question directly");
+          var tile = document.createElement("span");
+          tile.className = "tile-icon" + (cat.darkText ? " dark-text" : "");
+          tile.style.background = "linear-gradient(150deg, " + cat.color + ", " + cat.color2 + ")";
+          tile.innerHTML = iconSVG(cat.id, 20);
+          var name = document.createElement("span");
+          name.className = "lname"; name.textContent = cat.name;
+          var count = document.createElement("span");
+          count.className = "lcount"; count.textContent = decks[cat.id].length + " left";
+          b.appendChild(tile); b.appendChild(name); b.appendChild(count);
+          b.addEventListener("click", function () { if (!spinning) showQuestion(cat.id, false); });
+          el.appendChild(b);
+        });
+      }
+
+      /* ---------------- Views ---------------- */
+      var wheelView = document.getElementById("wheelView");
+      var questionView = document.getElementById("questionView");
+      function showQuestion(catId, wasReshuffleNote) {
+        currentCat = CATEGORIES.filter(function (c) { return c.id === catId; })[0];
+        var drawn = drawFrom(catId);
+        var pill = document.getElementById("qPill");
+        pill.innerHTML = iconSVG(currentCat.id, 16) + "<span></span>";
+        pill.querySelector("span").textContent = currentCat.name;
+        pill.style.background = "linear-gradient(150deg, " + currentCat.color + ", " + currentCat.color2 + ")";
+        pill.className = "cat-pill" + (currentCat.darkText ? " dark-text" : "");
+        document.getElementById("qStrip").style.background = "linear-gradient(90deg, " + currentCat.color2 + ", " + currentCat.color + ", " + currentCat.color2 + ")";
+        document.getElementById("qText").textContent = drawn.pair[0];
+        document.getElementById("aText").textContent = drawn.pair[1];
+        document.getElementById("qMeta").textContent =
+          "Question " + usedCount[catId] + " of " + QUESTIONS[catId].length + " in this deck \u00B7 " +
+          decks[catId].length + " left before it reshuffles";
+        setSteal(false);
+        document.getElementById("qToast").textContent = drawn.reshuffled || wasReshuffleNote
+          ? "That deck ran out, so it has been reshuffled \u2014 all 30 are back in play."
+          : "";
+        renderLegend();
+        wheelView.style.display = "none";
+        questionView.style.display = "block";
+        window.scrollTo(0, 0);
+      }
+      function showWheel() {
+        questionView.style.display = "none";
+        wheelView.style.display = "block";
+        document.getElementById("wheelToast").textContent = "";
+        window.scrollTo(0, 0);
+      }
+      function setSteal(on) {
+        document.getElementById("stealBanner").className = "steal-banner" + (on ? " on" : "");
+        var btn = document.getElementById("stealBtn");
+        btn.className = "btn btn-ghost btn-steal" + (on ? " active" : "");
+        document.getElementById("stealLabel").textContent = on ? "End steal" : "Offer a steal";
+      }
+
+      /* ---------------- Spin ---------------- */
+      var spinBtn = document.getElementById("spinBtn");
+      var spinLabel = document.getElementById("spinLabel");
+      spinBtn.addEventListener("click", function () {
+        if (spinning) return;
+        spinning = true;
+        spinBtn.disabled = true;
+        spinLabel.textContent = "Spinning\u2026";
+        document.getElementById("wheelToast").textContent = "";
+        var pick = Math.floor(Math.random() * CATEGORIES.length);
+        var cat = CATEGORIES[pick];
+        var jitter = (Math.random() * 30 - 15); // stay clear of segment edges
+        var centerAngle = pick * 60 + 30;
+        var targetMod = ((-(centerAngle + jitter)) % 360 + 360) % 360;
+        var currentMod = ((rotation % 360) + 360) % 360;
+        var delta = ((targetMod - currentMod) + 360) % 360;
+        rotation = rotation + 360 * 5 + delta;
+        var rotor = document.getElementById("wheelRotor");
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        rotor.style.transition = reduced ? "none" : "";
+        rotor.style.transform = "rotate(" + rotation + "deg)";
+        var wait = reduced ? 60 : 3950;
+        setTimeout(function () {
+          spinning = false;
+          spinBtn.disabled = false;
+          spinLabel.textContent = "Spin the wheel";
+          showQuestion(cat.id, false);
+        }, wait);
+      });
+
+      document.getElementById("skipBtn").addEventListener("click", function () {
+        if (currentCat) showQuestion(currentCat.id, false);
+      });
+      document.getElementById("stealBtn").addEventListener("click", function () {
+        var on = document.getElementById("stealBanner").className.indexOf(" on") === -1;
+        setSteal(on);
+      });
+      document.getElementById("againBtn").addEventListener("click", showWheel);
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        resetAll();
+        document.getElementById("wheelToast").textContent = "All six decks reshuffled \u2014 180 fresh questions.";
+      });
+
+      buildWheel();
+      resetAll();
+    </script>
+  </body>
+</html>
